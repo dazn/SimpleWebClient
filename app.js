@@ -73,7 +73,7 @@ function renderFiles(items) {
         } else {
             li.title = `Type: ${item.content_type || 'unknown'}, Size: ${item.size || 'N/A'}`;
             li.addEventListener('click', () => {
-                 window.open(`${API_BASE_URL}/objects/${item.path}`, '_blank');
+                 window.open(`view.html?path=${encodeURIComponent(item.path)}&type=${encodeURIComponent(item.content_type || '')}`, '_blank');
             });
         }
 
