@@ -19,11 +19,11 @@ const Auth = {
         const d = new Date();
         d.setTime(d.getTime() + (30 * 24 * 60 * 60 * 1000)); // 30 days
         const expires = "expires=" + d.toUTCString();
-        document.cookie = AUTH_COOKIE_NAME + "=" + key + ";" + expires + ";path=/";
+        document.cookie = AUTH_COOKIE_NAME + "=" + key + ";" + expires + ";path=/;SameSite=Strict;Secure";
     },
 
     clearApiKey() {
-        document.cookie = AUTH_COOKIE_NAME + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        document.cookie = AUTH_COOKIE_NAME + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;SameSite=Strict;Secure";
     },
 
     async checkAuth(key) {
@@ -60,9 +60,9 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
     if (isValid) {
         Auth.setApiKey(key);
         Auth.hideModal();
-        // Trigger data load
-        if (window.loadContent) {
-            window.loadContent();
+        // Dispatch whatever the current hash says (root, a dir, or a deep-linked viewer)
+        if (window.handleRoute) {
+            window.handleRoute();
         }
         document.getElementById('logoutBtn').style.display = 'block';
     } else {
