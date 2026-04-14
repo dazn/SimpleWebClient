@@ -1,18 +1,18 @@
 # Media Server Web Client
 
-A simple vanilla JS client for the media server API.
+A vanilla JS client for the media server API.
 
 ## Features
-- Authentication using API key.
-- API key stored in a cookie.
-- Browse files and folders.
-- Download or stream files.
+- API key authentication, stored in a cookie (30-day expiry, `SameSite=Strict; Secure`).
+- Browse directories and navigate via URL hash (deep-linkable paths and viewers, browser back/forward works).
+- In-browser playback for video, audio, and images; download link for other types.
+- Logout clears the cookie.
 
-## How to use
-Serve this folder using any web server.
-Example:
-`python3 -m http.server 8000`
+## How it's served
+This folder is mounted by the media server itself at `/ui` (see the parent project). All requests use same-origin relative paths (`API_BASE_URL = ''`), so no CORS or host configuration is needed — just open `https://<server>:6567/ui/`.
 
-Make sure the API server is running (usually on port 6567).
-If you're running on localhost, the client will try to connect to `http://localhost:6567`.
-If you're running on a server, it'll use relative paths.
+## Files
+- `index.html` — markup and auth modal.
+- `app.js` — routing, directory listing, media viewer.
+- `auth.js` — API key cookie management, auth modal, login/logout.
+- `style.css` — styles.
