@@ -8,19 +8,9 @@ let currentPath = "";
 
 async function loadContent(path = "") {
     currentPath = path;
-    const key = Auth.getApiKey();
-    if (!key) {
-        Auth.showModal();
-        return;
-    }
 
     try {
-        const url = `${API_BASE_URL}/objects/${path}`;
-        const response = await fetch(url, {
-            headers: {
-                'Authorization': `Bearer ${key}`
-            }
-        });
+        const response = await fetch(`/objects/${path}`);
 
         if (response.status === 401) {
             Auth.clearApiKey();
@@ -106,7 +96,7 @@ function showViewer(path, type) {
     backBtn.style.display = 'inline-block';
     appTitle.textContent = path.split('/').pop();
 
-    const src = `${API_BASE_URL}/objects/${path}`;
+    const src = `/objects/${path}`;
     const fileName = path.split('/').pop();
 
     if (type.startsWith('video/')) {
@@ -181,7 +171,6 @@ backBtn.addEventListener('click', () => {
 window.addEventListener('hashchange', handleRoute);
 
 // Expose for auth.js
-window.loadContent = loadContent;
 window.handleRoute = handleRoute;
 
 // Initialize

@@ -9,7 +9,7 @@ A vanilla JS client for the media server API.
 - Logout clears the cookie.
 
 ## How it's served
-This folder is mounted by the media server itself at `/ui` (see the parent project). All requests use same-origin relative paths (`API_BASE_URL = ''`), so no CORS or host configuration is needed — just open `https://<server>:6567/ui/`.
+This folder is mounted by the media server itself at `/ui` (see the parent project). All requests use same-origin relative paths, so no CORS or host configuration is needed — just open `https://<server>:6567/ui/`.
 
 ## Files
 - `index.html` — markup and auth modal.
