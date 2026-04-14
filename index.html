@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Server Client</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>Media Library</h1>
+            <button id="logoutBtn" style="display: none;">Logout</button>
+        </header>
+
+        <main>
+            <div id="file-list-container">
+                <ul id="file-list"></ul>
+            </div>
+        </main>
+
+        <!-- Auth Modal -->
+        <div id="authModal" class="modal">
+            <div class="modal-content">
+                <h2>Authentication Required</h2>
+                <p>Please enter your API key to access the media library.</p>
+                <form id="authForm">
+                    <input type="password" id="apiKeyInput" placeholder="API Key" required>
+                    <button type="submit">Login</button>
+                </form>
+                <p id="authError" class="error" style="display: none;">Invalid API Key</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
