@@ -8,11 +8,34 @@ A vanilla JS client for the media server API.
 - In-browser playback for video, audio, and images; download link for other types.
 - Logout clears the cookie.
 
+## Viewer
+Opening a file switches the page into viewer mode (`body.viewing`): the header is hidden, the
+whole window goes black and the layout is locked to the viewport height, so media and its control
+bar always fit without scrolling. Browser back (or the back gesture) returns to the list, where the
+header and Logout button come back — the viewer has no chrome of its own.
+
+Media is centered and fits the window edge-to-edge on whichever axis binds, letterboxed or
+pillarboxed on the other, and is never scaled up past the source's native size. Video sits in a
+`.media-stage` element sized by CSS `min()` over three constraints — window width, window height ×
+aspect ratio, native size — using `--ar`/`--nw`/`--nh` custom properties that `app.js` sets from the
+video's metadata. Because the stage box is exactly the picture, the browser's own control bar
+lands on the bottom edge of the image rather than in a black bar.
+
+Video also gets its filename superimposed over the top-left of the picture, on one line truncated
+with an ellipsis, covering the top 20% of the video box. No API reports whether the browser's
+control bar is showing, so the title mirrors it: pointer activity or a play/pause brings it up,
+idling hides it after 3s, and moving the pointer off the video hides it immediately during
+playback. A paused video keeps its control bar up indefinitely, but the title still fades after 5s.
+The overlay is `pointer-events: none`, so clicks pass through to the video.
+
+Known limitation: the native fullscreen button fullscreens the `<video>` element itself, so the
+title overlay is not painted in fullscreen.
+
 ## How it's served
 This folder is mounted by the media server itself at `/ui` (see the parent project). All requests use same-origin relative paths, so no CORS or host configuration is needed — just open `https://<server>:6567/ui/`.
 
 ## Files
 - `index.html` — markup and auth modal.
-- `app.js` — routing, directory listing, media viewer.
+- `app.js` — routing, directory listing, media viewer, title overlay behaviour.
 - `auth.js` — API key cookie management, auth modal, login/logout.
-- `style.css` — styles.
+- `style.css` — styles, including the viewer-mode layout and stage sizing.

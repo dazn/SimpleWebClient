@@ -1,10 +1,14 @@
 const fileList = document.getElementById('file-list');
 const fileListContainer = document.getElementById('file-list-container');
 const viewerContainer = document.getElementById('viewer-container');
-const backBtn = document.getElementById('backBtn');
 const appTitle = document.getElementById('app-title');
 
+// Roughly how long the browser leaves its own control bar up while playing.
+const TITLE_VISIBLE_PLAYING_MS = 3000;
+const TITLE_VISIBLE_PAUSED_MS = 5000;
+
 let currentPath = "";
+let titleTimer = null;
 
 async function loadContent(path = "") {
     currentPath = path;
@@ -93,18 +97,37 @@ function showViewer(path, type) {
     clearViewer();
     fileListContainer.style.display = 'none';
     viewerContainer.style.display = 'flex';
-    backBtn.style.display = 'inline-block';
-    appTitle.textContent = path.split('/').pop();
+    document.body.classList.add('viewing');
 
     const src = `/objects/${path}`;
     const fileName = path.split('/').pop();
 
+    document.title = fileName;
+
     if (type.startsWith('video/')) {
+        const stage = document.createElement('div');
+        stage.className = 'media-stage';
+
         const video = document.createElement('video');
         video.src = src;
         video.controls = true;
         video.autoplay = true;
-        viewerContainer.appendChild(video);
+
+        const title = document.createElement('div');
+        title.className = 'media-title';
+        title.textContent = fileName;
+
+        stage.appendChild(video);
+        stage.appendChild(title);
+        viewerContainer.appendChild(stage);
+
+        video.addEventListener('loadedmetadata', () => {
+            stage.style.setProperty('--ar', video.videoWidth / video.videoHeight);
+            stage.style.setProperty('--nw', `${video.videoWidth}px`);
+            stage.style.setProperty('--nh', `${video.videoHeight}px`);
+        });
+
+        setupTitleOverlay(stage, video, title);
     } else if (type.startsWith('image/')) {
         const img = document.createElement('img');
         img.src = src;
@@ -136,7 +159,37 @@ function showViewer(path, type) {
     }
 }
 
+// No API reports whether the browser's control bar is showing, so the title
+// mirrors it: pointer activity brings it back, idling takes it away, and leaving
+// the video hides it right away during playback. A paused video keeps its
+// control bar up, but the title still fades after five seconds.
+function setupTitleOverlay(stage, video, title) {
+    const show = () => {
+        title.classList.add('visible');
+        clearTimeout(titleTimer);
+        titleTimer = setTimeout(
+            () => title.classList.remove('visible'),
+            video.paused ? TITLE_VISIBLE_PAUSED_MS : TITLE_VISIBLE_PLAYING_MS
+        );
+    };
+
+    stage.addEventListener('pointermove', show);
+    stage.addEventListener('pointerdown', show);
+    stage.addEventListener('pointerleave', () => {
+        if (!video.paused) {
+            clearTimeout(titleTimer);
+            title.classList.remove('visible');
+        }
+    });
+    video.addEventListener('play', show);
+    video.addEventListener('pause', show);
+
+    show();
+}
+
 function clearViewer() {
+    clearTimeout(titleTimer);
+
     const media = viewerContainer.querySelector('video, audio');
     if (media) {
         media.pause();
@@ -150,8 +203,9 @@ function showList() {
     clearViewer();
     viewerContainer.style.display = 'none';
     fileListContainer.style.display = 'block';
-    backBtn.style.display = 'none';
+    document.body.classList.remove('viewing');
     appTitle.textContent = 'Media Library';
+    document.title = 'Media Library';
 }
 
 async function handleRoute() {
@@ -163,10 +217,6 @@ async function handleRoute() {
         showList();
     }
 }
-
-backBtn.addEventListener('click', () => {
-    history.back();
-});
 
 window.addEventListener('hashchange', handleRoute);
 
