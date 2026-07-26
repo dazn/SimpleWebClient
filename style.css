@@ -12,6 +12,16 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
+}
+
+#app-title {
+    margin: 0;
+    font-size: 1.25rem;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 main {
@@ -104,9 +114,9 @@ main {
 .header-actions {
     display: flex;
     gap: 0.5rem;
+    flex: 0 0 auto;
 }
 
-#backBtn,
 #logoutBtn {
     padding: 0.5rem 1rem;
     background-color: #555;
@@ -116,32 +126,104 @@ main {
     cursor: pointer;
 }
 
-#backBtn:hover,
 #logoutBtn:hover {
     background-color: #666;
+}
+
+/* Viewer mode is a chromeless player: no header, no padding, the whole window
+   black and locked to the viewport height so media never scrolls. The list view
+   keeps its header and normal page scrolling. */
+body.viewing {
+    overflow: hidden;
+    background-color: #000;
+}
+
+body.viewing header {
+    display: none;
+}
+
+body.viewing #app {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* min-height: 0 lets these shrink below their content size */
+body.viewing main {
+    flex: 1;
+    min-height: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+body.viewing #viewer-container {
+    flex: 1;
+    min-height: 0;
 }
 
 #viewer-container {
     justify-content: center;
     align-items: center;
-    min-height: 80vh;
     background-color: #000;
-    padding: 20px;
-    border-radius: 8px;
+    padding: 0;
     overflow: hidden;
 }
 
-#viewer-container img,
-#viewer-container video {
+/* The stage box is exactly the rendered video box, so the title overlay and the
+   browser's control bar anchor to the picture rather than to the window. It fits
+   the window on whichever axis binds and never scales past the source's native
+   size. --ar/--nw/--nh are set from the video's metadata in app.js; the viewport
+   units are only correct because the viewer fills the window (rules above). */
+.media-stage {
+    position: relative;
+    --ar: 1.7778;
+    --nw: 100vw;
+    --nh: 100dvh;
+    width: min(100vw, calc(100dvh * var(--ar)), var(--nw));
+    height: min(100dvh, calc(100vw / var(--ar)), var(--nh));
+}
+
+.media-stage video {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.media-title {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20%;
+    box-sizing: border-box;
+    padding: 0.85rem 1.1rem;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+    color: white;
+    font-size: clamp(0.95rem, 1.6vw, 1.35rem);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none; /* clicks fall through to the video */
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.media-title.visible {
+    opacity: 1;
+}
+
+#viewer-container img {
     max-width: 100%;
-    max-height: 90vh;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    max-height: 100%;
 }
 
 #viewer-container .download-link {
     color: white;
     font-size: 1.2rem;
-    padding: 1rem 1.5rem;
+    padding: 1.5rem;
     background: rgba(255, 255, 255, 0.1);
     border-radius: 4px;
     text-decoration: none;
@@ -159,6 +241,8 @@ main {
     color: white;
     width: 100%;
     max-width: 600px;
+    padding: 1.5rem;
+    box-sizing: border-box;
 }
 
 #viewer-container .audio-filename {
