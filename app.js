@@ -7,6 +7,8 @@ const appTitle = document.getElementById('app-title');
 const TITLE_VISIBLE_PLAYING_MS = 3000;
 const TITLE_VISIBLE_PAUSED_MS = 5000;
 
+const SEEK_STEP_S = 10;
+
 let currentPath = "";
 let titleTimer = null;
 
@@ -191,6 +193,37 @@ function setupTitleOverlay(stage, video, title) {
     show();
 }
 
+// duration is NaN until metadata arrives and Infinity for a live stream, and
+// Math.min against NaN poisons the result, so only clamp against a real number.
+function seekBy(media, delta) {
+    const target = Math.max(0, media.currentTime + delta);
+    media.currentTime = Number.isFinite(media.duration)
+        ? Math.min(target, media.duration)
+        : target;
+}
+
+function handleMediaKeys(event) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    // Alt+Arrow (Cmd+Arrow on macOS) is browser back/forward, and back is the
+    // only way out of the viewer, so never swallow a modified press.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    const active = document.activeElement;
+    if (active && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
+    if (document.getElementById('authModal').classList.contains('show')) return;
+
+    // readyState 0 has no timeline yet: a seek would only set a start position.
+    const media = viewerContainer.querySelector('video, audio');
+    if (!media || !media.readyState) return;
+
+    // The control bar seeks on arrows by its own step whenever the media element
+    // has focus, so suppress it — including on auto-repeat, which we then drop.
+    event.preventDefault();
+    if (event.repeat) return;
+
+    seekBy(media, event.key === 'ArrowRight' ? SEEK_STEP_S : -SEEK_STEP_S);
+}
+
 function clearViewer() {
     clearTimeout(titleTimer);
 
@@ -231,6 +264,9 @@ async function handleRoute() {
 }
 
 window.addEventListener('hashchange', handleRoute);
+// Capture phase: the control bar's own arrow handling sits on its shadow DOM at
+// target phase, so a bubble listener would seek a second time after it.
+window.addEventListener('keydown', handleMediaKeys, true);
 
 // Expose for auth.js
 window.handleRoute = handleRoute;

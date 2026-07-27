@@ -6,6 +6,7 @@ A vanilla JS client for the media server API.
 - API key authentication, stored in a cookie (30-day expiry, `SameSite=Strict; Secure`).
 - Browse directories and navigate via URL hash (deep-linkable paths and viewers, browser back/forward works).
 - In-browser playback for video, audio, and images; download link for other types.
+- Left/Right arrow keys seek the playing media back/forward 10 seconds.
 - Logout clears the cookie.
 
 ## Viewer
@@ -28,6 +29,13 @@ idling hides it after 3s, and moving the pointer off the video hides it immediat
 playback. A paused video keeps its control bar up indefinitely, but the title still fades after 5s.
 The overlay is `pointer-events: none`, so clicks pass through to the video.
 
+Left and Right arrow keys seek the current video or audio back and forward 10 seconds, clamped to
+the clip. One jump per press — auto-repeat is ignored, so holding the key does not scrub. The keys
+are ignored while typing and while the auth modal is open, and any modifier press passes straight
+through, so Alt+Left (Cmd+Left on macOS) remains browser back. The browser's own control bar seeks
+on arrows by its own step whenever the media element has focus, so the handler suppresses that to
+avoid seeking twice.
+
 Known limitation: the native fullscreen button fullscreens the `<video>` element itself, so the
 title overlay is not painted in fullscreen.
 
@@ -36,6 +44,6 @@ This folder is mounted by the media server itself at `/ui` (see the parent proje
 
 ## Files
 - `index.html` — markup and auth modal.
-- `app.js` — routing, directory listing, media viewer, title overlay behaviour.
+- `app.js` — routing, directory listing, media viewer, title overlay behaviour, keyboard seeking.
 - `auth.js` — API key cookie management, auth modal, login/logout.
 - `style.css` — styles, including the viewer-mode layout and stage sizing.
