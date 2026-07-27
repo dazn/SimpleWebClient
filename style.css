@@ -85,6 +85,11 @@ main {
     width: 100%;
 }
 
+/* Deep-link prompts carry a filename, which may be long and unbreakable. */
+#authPrompt {
+    overflow-wrap: anywhere;
+}
+
 .modal-content form {
     display: flex;
     flex-direction: column;

@@ -93,6 +93,10 @@ function parseHash() {
     return { dir: '' };
 }
 
+function signInPrompt(path) {
+    return `Sign in to view ${path.split('/').pop()}`;
+}
+
 function showViewer(path, type) {
     clearViewer();
     fileListContainer.style.display = 'none';
@@ -211,6 +215,14 @@ function showList() {
 async function handleRoute() {
     const route = parseHash();
     if (route.view) {
+        // A deep link makes no listing request, so nothing else would surface a
+        // 401 before the media element fails silently. Probing /info first also
+        // catches a stale key, which the cookie alone cannot distinguish.
+        if (!await Auth.checkAuth()) {
+            showList();
+            Auth.showModal(signInPrompt(route.view.path));
+            return;
+        }
         showViewer(route.view.path, route.view.type);
     } else {
         await loadContent(route.dir);

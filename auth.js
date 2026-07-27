@@ -1,4 +1,5 @@
 const AUTH_COOKIE_NAME = "media_api_key";
+const AUTH_DEFAULT_PROMPT = "Please enter your API key to access the media library.";
 
 const Auth = {
     setApiKey(key) {
@@ -20,8 +21,13 @@ const Auth = {
         }
     },
 
-    showModal() {
+    // `context` names what the user is trying to unlock. Always assigned, so the
+    // plain case resets the copy after a deep link has personalised it.
+    showModal(context) {
+        document.getElementById('authPrompt').textContent = context || AUTH_DEFAULT_PROMPT;
+        document.getElementById('authError').style.display = 'none';
         document.getElementById('authModal').classList.add('show');
+        document.getElementById('apiKeyInput').focus();
     },
 
     hideModal() {
